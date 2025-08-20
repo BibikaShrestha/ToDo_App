@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Simple Todo - Task Management</title>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="app-header">
+        <h1 class="app-title">Simple Todo</h1>
+        <p class="app-subtitle">Task Management</p>
+      </div>
+
+      <button class="add-task-btn" onclick="app.openModal()">+ Add Task</button>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number" id="totalTasks">0</span>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="doneTasks">0</span>
+          <div class="stat-label">Done</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="pendingTasks">0</span>
+          <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="progressPercent">0%</span>
+          <div class="stat-label">Progress</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a
+          href="#"
+          class="nav-item active"
+          data-view="all"
+          onclick="app.switchView('all', this)"
+        >
+          <span class="nav-icon">🏠</span>
+          All Tasks
+          <span class="task-count" id="allCount">0</span>
+        </a>
+        <a
+          href="#"
+          class="nav-item"
+          data-view="today"
+          onclick="app.switchView('today', this)"
+        >
+          <span class="nav-icon">📅</span>
+          Today
+          <span class="task-count" id="todayCount">0</span>
+        </a>
+        <a
+          href="#"
+          class="nav-item"
+          data-view="pending"
+          onclick="app.switchView('pending', this)"
+        >
+          <span class="nav-icon">📋</span>
+          Pending
+          <span class="task-count" id="pendingCount">0</span>
+        </a>
+        <a
+          href="#"
+          class="nav-item"
+          data-view="completed"
+          onclick="app.switchView('completed', this)"
+        >
+          <span class="nav-icon">✅</span>
+          Completed
+          <span class="task-count" id="completedCount">0</span>
+        </a>
+        <a
+          href="#"
+          class="nav-item"
+          data-view="high-priority"
+          onclick="app.switchView('high-priority', this)"
+        >
+          <span class="nav-icon">⭐</span>
+          High Priority
+          <span class="task-count" id="highPriorityCount">0</span>
+        </a>
+      </nav>
+
+      <div class="filter-section">
+        <div class="filter-title">Quick Filters</div>
+        <div class="filter-options">
+          <div class="filter-option active" onclick="app.setFilter('all')">
+            <span>📋</span>
+            <span>All Tasks</span>
+          </div>
+          <div class="filter-option" onclick="app.setFilter('high')">
+            <span>🔴</span>
+            <span>High Priority</span>
+          </div>
+          <div class="filter-option" onclick="app.setFilter('medium')">
+            <span>🟡</span>
+            <span>Medium Priority</span>
+          </div>
+          <div class="filter-option" onclick="app.setFilter('low')">
+            <span>🟢</span>
+            <span>Low Priority</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="content-header">
+        <h1 class="page-title" id="pageTitle">All Tasks</h1>
+        <p class="page-subtitle" id="pageSubtitle">
+          Manage your daily tasks efficiently
+        </p>
+      </div>
+
+      <div class="quick-add-section">
+        <div class="quick-add-form">
+          <input
+            type="text"
+            class="quick-add-input"
+            id="quickTaskInput"
+            placeholder="Add a new task..."
+          />
+          <button class="quick-add-btn" onclick="app.addQuickTask()">
+            Add Task
+          </button>
+        </div>
+      </div>
+
+      <div class="tasks-section">
+        <div class="section-header">
+          <h2 class="section-title" id="sectionTitle">Today's Tasks</h2>
+          <div class="view-controls">
+            <button class="view-btn active" onclick="app.setViewMode('list')">
+              📋 List
+            </button>
+            <button class="view-btn" onclick="app.setViewMode('grid')">
+              ⊞ Grid
+            </button>
+          </div>
+        </div>
+
+        <div class="tasks-container" id="tasksContainer">
+          <!-- Tasks will be populated here -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none">
+          <div class="empty-state-icon">📝</div>
+          <div class="empty-state-text">No tasks found</div>
+          <div class="empty-state-subtext">
+            Add your first task to get started!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="taskModal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="app.closeModal()">×</button>
+
+        <form id="taskForm" onsubmit="app.saveTask(event)">
+          <div class="form-group">
+            <label class="form-label">Task:</label>
+            <input
+              type="text"
+              class="form-input"
+              id="taskTitle"
+              required
+              placeholder="Enter task title..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description:</label>
+            <textarea
+              class="form-textarea"
+              id="taskDescription"
+              placeholder="Enter task description..."
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Due Date:</label>
+              <input type="date" class="form-input" id="taskDueDate" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tag:</label>
+              <select class="form-select" id="taskPriority">
+                <option value="Low">🟢 Low Priority</option>
+                <option value="Medium" selected>🟡 Medium Priority</option>
+                <option value="High">🔴 High Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="add-task-modal-btn">ADD TASK</button>
+        </form>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
